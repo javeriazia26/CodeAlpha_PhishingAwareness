@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An interactive phishing awareness course for students and freelancers.">
+  <title>Phishing Awareness Training | CodeAlpha</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1b3a'/%3E%3Cpath d='M16 6l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V9z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <!-- Icon set (Lucide-style line icons). Use with <svg class="icon"><use href="#i-name"/></svg> -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Phishing Awareness Training home">
+      <span class="brand-mark"><svg class="icon"><use href="#i-shield"/></svg></span>
+      <span><strong>PhishAware</strong><small>Security Awareness</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="#course">Course</a>
+      <a href="#practice">Practice</a>
+      <a href="#resources">Resources</a>
+    </nav>
+    <div class="top-actions">
+      <span class="progress-label" id="header-progress-label">0% complete</span>
+      <div class="mini-progress" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="header-progressbar"><span id="header-progress"></span></div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="hero-copy">
+        
+        <h1>Think before you click.</h1>
+        <p class="hero-lead">Learn how to recognize phishing attempts, inspect suspicious links, and protect your online accounts with practical exercises designed for students and freelancers.</p>
+        <div class="hero-buttons">
+          <a class="btn btn-light" href="#course">Start learning <svg class="icon"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost" href="#practice">Try a simulation</a>
+        </div>
+        <div class="hero-meta">
+          <span><b>7</b> learning modules</span><i></i><span><b>4</b> practical activities</span><i></i><span><b>1</b> final assessment</span>
+        </div>
+      </div>
+
+      <div class="mail-card" role="img" aria-label="Example phishing email with three warning signs marked: a look-alike sender domain, urgent wording, and an external login link">
+        <div class="mail-card-head"><svg class="icon"><use href="#i-alert"/></svg> Training example · fictional message</div>
+        <dl class="mail-rows">
+          <div><dt>From</dt><dd><mark>support@rnarket-pIace.example</mark><span class="flag">Look-alike domain</span></dd></div>
+          <div><dt>Subject</dt><dd>Action required: confirm your order</dd></div>
+          <div><dt>Message</dt><dd>Your order will be cancelled in 10 minutes. <span class="flag">Urgency</span></dd></div>
+          <div><dt>Link</dt><dd><mark>https://confirm-order.example/login</mark><span class="flag">External login page</span></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="stats-row" aria-label="Course overview">
+      <article class="stat-card"><span class="stat-icon"><svg class="icon"><use href="#i-layers"/></svg></span><div><strong>7</strong><small>Learning modules</small></div></article>
+      <article class="stat-card"><span class="stat-icon"><svg class="icon"><use href="#i-briefcase"/></svg></span><div><strong>3</strong><small>Real-world case studies</small></div></article>
+      <article class="stat-card"><span class="stat-icon"><svg class="icon"><use href="#i-check-circle"/></svg></span><div><strong>4</strong><small>Interactive activities</small></div></article>
+      <article class="stat-card"><span class="stat-icon"><svg class="icon"><use href="#i-clock"/></svg></span><div><strong>100%</strong><small>Self-paced learning</small></div></article>
+    </section>
+
+    <section class="section course-section" id="course">
+      <div class="section-heading">
+        <div><div class="eyebrow">The learning path</div><h2>Build your phishing awareness</h2><p>Work through each topic at your own pace. Your progress is saved in this browser.</p></div>
+        <div class="overall-progress"><div class="overall-progress-top"><span>Your progress</span><b id="overall-percent">0%</b></div><div class="progress-track"><span id="overall-bar"></span></div></div>
+      </div>
+      <div class="course-layout">
+        <aside class="module-list" id="module-list" aria-label="Course modules"></aside>
+        <article class="lesson-panel" id="lesson-panel" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <section class="section practice-section" id="practice">
+      <div class="section-heading">
+        <div><div class="eyebrow">Learn by doing</div><h2>Practice spotting the warning signs</h2><p>Use these safe simulations to apply what you have learned. All examples are fictional.</p></div>
+      </div>
+      <div class="practice-grid">
+        <article class="practice-card">
+          <div class="practice-icon"><svg class="icon"><use href="#i-mail"/></svg></div><span class="card-kicker">Activity 01</span><h3>Spot the phish</h3><p>Review a sample marketplace message and identify the suspicious elements.</p><button class="text-button" data-open="spot">Start activity <svg class="icon"><use href="#i-arrow"/></svg></button>
+        </article>
+        <article class="practice-card">
+          <div class="practice-icon"><svg class="icon"><use href="#i-swap"/></svg></div><span class="card-kicker">Activity 02</span><h3>Phish or legit?</h3><p>Read short situations and decide whether each one is safe or suspicious.</p><button class="text-button" data-open="swipe">Start activity <svg class="icon"><use href="#i-arrow"/></svg></button>
+        </article>
+        <article class="practice-card">
+          <div class="practice-icon"><svg class="icon"><use href="#i-search"/></svg></div><span class="card-kicker">Activity 03</span><h3>URL inspector</h3><p>Compare website addresses and learn to spot look-alike domains.</p><button class="text-button" data-open="url">Start activity <svg class="icon"><use href="#i-arrow"/></svg></button>
+        </article>
+        <article class="practice-card">
+          <div class="practice-icon"><svg class="icon"><use href="#i-clipboard"/></svg></div><span class="card-kicker">Activity 04</span><h3>Knowledge quiz</h3><p>Test your understanding with a scored assessment and explanations.</p><button class="text-button" data-open="quiz">Take the quiz <svg class="icon"><use href="#i-arrow"/></svg></button>
+        </article>
+      </div>
+    </section>
+
+    <section class="section checklist-section" id="resources">
+      <div class="checklist-copy">
+        <div class="eyebrow">Quick reference</div><h2>Before you click, check these things.</h2>
+        <p>Keep this checklist nearby when working with emails, marketplace messages, and unfamiliar websites.</p>
+        <button class="btn btn-primary" id="print-checklist">Print checklist <svg class="icon"><use href="#i-printer"/></svg></button>
+      </div>
+      <div class="checklist" id="checklist">
+        <div class="checklist-item"><span>01</span><p>Check the sender's complete email address.</p><b><svg class="icon"><use href="#i-check"/></svg></b></div>
+        <div class="checklist-item"><span>02</span><p>Inspect the full URL before opening it.</p><b><svg class="icon"><use href="#i-check"/></svg></b></div>
+        <div class="checklist-item"><span>03</span><p>Be careful with unexpected attachments.</p><b><svg class="icon"><use href="#i-check"/></svg></b></div>
+        <div class="checklist-item"><span>04</span><p>Verify orders inside the official platform.</p><b><svg class="icon"><use href="#i-check"/></svg></b></div>
+        <div class="checklist-item"><span>05</span><p>Never share passwords or verification codes.</p><b><svg class="icon"><use href="#i-check"/></svg></b></div>
+        <div class="checklist-item"><span>06</span><p>Pause when a message creates urgency.</p><b><svg class="icon"><use href="#i-check"/></svg></b></div>
+      </div>
+    </section>
+
+    <section class="completion-section" id="completion">
+      <div class="completion-symbol"><svg class="icon"><use href="#i-shield"/></svg></div>
+      <div class="eyebrow">Learning milestone</div>
+      <h2>You're building safer habits.</h2>
+      <p id="completion-message">Complete the learning modules and activities to see your training summary here.</p>
+      <div class="completion-metrics"><div><strong id="completed-modules">0/7</strong><span>Modules completed</span></div><div><strong id="best-quiz">—</strong><span>Best quiz score</span></div><div><strong id="activities-done">0/4</strong><span>Activities completed</span></div></div>
+      <button class="btn btn-ghost" id="reset-progress">Reset my progress</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="brand footer-brand"><span class="brand-mark"><svg class="icon"><use href="#i-shield"/></svg></span><span><strong>PhishAware</strong><small>Security Awareness</small></span></div>
+    <p>Prepared by Javeria Zia · CodeAlpha Cyber Security Internship · Task 2</p>
+    <span class="footer-note">Educational project · Fictional training examples</span>
+  </footer>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close" aria-label="Close activity"><svg class="icon"><use href="#i-x"/></svg></button>
+      <div id="modal-content"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
