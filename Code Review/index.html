@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jirzo — Audit Logging Security Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="eyebrow">CodeAlpha · Task 3 Security Review</div>
+      <h1>Jirzo: Audit Logging Security Review</h1>
+      <p class="subtitle">
+        Review of a login anomaly detection agent combining deterministic security rules with a decision tree trained on the RBA dataset.
+      </p>
+      <div class="meta-bar">
+        <span>Auditor: <strong>Javeria Zia</strong></span>
+        <span>·</span>
+        <a href="https://jirzo.vercel.app" target="_blank" rel="noopener noreferrer">jirzo.vercel.app ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Findings</div>
+        <span class="stat-value">4</span>
+        <div class="kpi-note">1 medium · 3 low</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Bandit (<code>app/</code>)</div>
+        <span class="stat-value">0</span>
+        <div class="kpi-note">High or medium (55 low in tests)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">pip-audit</div>
+        <span class="stat-value">1</span>
+        <div class="kpi-note">Flagged package: <code>pip</code></div>
+      </div>
+    </div>
+
+    <section>
+      <div class="section-header">
+        <h2>Executive summary</h2>
+        <span class="section-meta">Scope: logging &amp; dependencies</span>
+      </div>
+      <p>
+        The review identified one medium-severity and three low-severity findings. The primary risk is that the audit logger reuses the application’s database session, allowing log writes to affect unrelated transactions. Static analysis with Bandit reported no high- or medium-severity issues in <code>app/</code>, and database inspection confirmed both successful and failed login records.
+      </p>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>Methodology &amp; severity scale</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>Coverage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Manual review</td>
+              <td>Audit model, logging helper, client IP handling, and recorded action names</td>
+            </tr>
+            <tr>
+              <td>Bandit</td>
+              <td>Static analysis across Python files in <code>app/</code></td>
+            </tr>
+            <tr>
+              <td>pip-audit</td>
+              <td>Known vulnerability advisories in installed Python packages</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="legend">
+        <span><span class="badge badge-bad">High</span> Direct route to account or data compromise</span>
+        <span><span class="badge badge-med">Medium</span> Can affect data integrity or audit reliability</span>
+        <span><span class="badge badge-low">Low</span> Limited impact or hardening opportunity</span>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>Audit scope</h2>
+      </div>
+      <p>
+        Focused on the audit log schema, write path, and recorded events via manual inspection, Bandit, and pip-audit. Risk-model classification accuracy and false-positive rates were outside this review.
+      </p>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>Findings summary</h2>
+        <span class="section-meta">JRZ-01 to JRZ-04</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Finding</th>
+              <th>Severity</th>
+              <th>Status</th>
+              <th>Recommendation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">JRZ-01</td>
+              <td>Logger shares the app’s database session</td>
+              <td><span class="badge badge-med">Medium</span></td>
+              <td>Fix recommended</td>
+              <td>Use an isolated session</td>
+            </tr>
+            <tr>
+              <td class="mono">JRZ-02</td>
+              <td>Failed log writes only reach server logs</td>
+              <td><span class="badge badge-low">Low</span></td>
+              <td>Fix recommended</td>
+              <td>Emit structured alerts</td>
+            </tr>
+            <tr>
+              <td class="mono">JRZ-03</td>
+              <td>Server local time and UTC are mixed</td>
+              <td><span class="badge badge-low">Low</span></td>
+              <td>Accepted</td>
+              <td>Standardize on UTC storage</td>
+            </tr>
+            <tr>
+              <td class="mono">JRZ-04</td>
+              <td><code>pip</code> 25.0.1 has known advisories</td>
+              <td><span class="badge badge-low">Low</span></td>
+              <td>Upgrade recommended</td>
+              <td>Upgrade to &ge; 26.2 and rescan</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>Finding details</h2>
+      </div>
+      <div class="findings-list">
+        <details data-sev="medium" open>
+          <summary>
+            <span class="summary-left"><span class="finding-id mono">JRZ-01</span>Shared database session</span>
+            <span class="summary-right"><span class="badge badge-med">Medium</span><svg class="chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg></span>
+          </summary>
+          <div class="detail-body">
+            <div class="detail-meta">
+              <div><strong>Location:</strong> <code>audit_log_action</code></div>
+              <div><strong>Status:</strong> Fix recommended</div>
+            </div>
+            <p><strong>Impact:</strong> Writing an audit entry can commit or roll back a caller’s pending transaction.</p>
+            <p><strong>Remediation:</strong> Isolate audit persistence in its own session after the primary state transition commits.</p>
+            <pre><code>with Session(db.engine) as log_session:
+    log_session.add(entry)
+    log_session.commit()</code></pre>
+          </div>
+        </details>
+
+        <details data-sev="low">
+          <summary>
+            <span class="summary-left"><span class="finding-id mono">JRZ-02</span>Failed log writes</span>
+            <span class="summary-right"><span class="badge badge-low">Low</span><svg class="chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg></span>
+          </summary>
+          <div class="detail-body">
+            <div class="detail-meta">
+              <div><strong>Status:</strong> Fix recommended</div>
+            </div>
+            <p><strong>Impact:</strong> Authentication or state changes can succeed without a durable audit trail.</p>
+            <p><strong>Remediation:</strong> Fail open for user availability if needed, but trigger monitoring alerts on write failures.</p>
+          </div>
+        </details>
+
+        <details data-sev="low">
+          <summary>
+            <span class="summary-left"><span class="finding-id mono">JRZ-03</span>Mixed time sources</span>
+            <span class="summary-right"><span class="badge badge-low">Low</span><svg class="chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg></span>
+          </summary>
+          <div class="detail-body">
+            <div class="detail-meta">
+              <div><strong>Status:</strong> Accepted risk</div>
+            </div>
+            <p><strong>Impact:</strong> Event timelines can drift or misorder across hosts or DST transitions.</p>
+            <p><strong>Remediation:</strong> Persist UTC timestamps and localize only at presentation. Retained as-is per maintainer decision.</p>
+          </div>
+        </details>
+
+        <details data-sev="low">
+          <summary>
+            <span class="summary-left"><span class="finding-id mono">JRZ-04</span>Outdated <code>pip</code></span>
+            <span class="summary-right"><span class="badge badge-low">Low</span><svg class="chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg></span>
+          </summary>
+          <div class="detail-body">
+            <div class="detail-meta">
+              <div><strong>Evidence:</strong> 6 advisories on <code>pip</code> 25.0.1</div>
+              <div><strong>Status:</strong> Upgrade recommended</div>
+            </div>
+            <p><strong>Remediation:</strong> Upgrade <code>pip</code> to 26.2 or newer in build environments and re-run <code>pip-audit</code>.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>Controls &amp; verification</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Control</th>
+              <th>Verification basis</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Successful and failed logins recorded with user ID</td>
+              <td>Verified against database rows</td>
+            </tr>
+            <tr>
+              <td>OTP rate limits, expiry, and single-use checks</td>
+              <td>Reported by developer</td>
+            </tr>
+            <tr>
+              <td>Lockout after repeated failed login attempts</td>
+              <td>Reported by developer</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>Logging hygiene</h2>
+      </div>
+      <ul class="clean-list">
+        <li>Never record passwords, OTP codes, password-reset URLs, or active session tokens.</li>
+        <li>Classify usernames and IP addresses as personal data with RBAC and defined retention windows.</li>
+        <li>Keep action names standardized and re-run Bandit and <code>pip-audit</code> in CI after changes.</li>
+      </ul>
+    </section>
+
+    <div class="callout" role="note">
+      <strong>Illustrative fixture data:</strong> The risk scores and login events below are synthetic examples for UI demonstration—not production telemetry or model benchmarks.
+    </div>
+
+    <section>
+      <div class="section-header">
+        <h2>Sample risk scores</h2>
+        <span class="section-meta">0–100 scale</span>
+      </div>
+      <div class="chart-card">
+        <div class="bars" id="bars" role="img" aria-label="Bar chart of sample login risk scores"></div>
+        <div class="bar-labels" id="bar-labels"></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>Sample login events</h2>
+      </div>
+      <div class="table-wrap">
+        <table id="events">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Country</th>
+              <th>IP</th>
+              <th>Risk</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      Model training reference: RBA login dataset by Wiefling et al. (CC BY 4.0).
+    </footer>
+  </main>
+</body>
+</html>
